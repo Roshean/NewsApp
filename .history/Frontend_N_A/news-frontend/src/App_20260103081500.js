@@ -1,0 +1,132 @@
+import { useEffect, useState } from "react";
+import "./App.css";
+
+function App() {
+  const [keyword, setKeyword] = useState("");
+  const [articles, setArticles] = useState([]);
+  const [newsList, setNewsList] = useState([]);
+
+  useEffect(() => {
+    fetch("http://localhost:5000/top-headlines")
+      .then((res) => res.json())
+      .then((data) => setNewsList(data));
+  }, []);
+
+  const fetchNews = async () => {
+    const res = await fetch(
+      `http://localhost:5000/news?q=${keyword}&language=en`
+    );
+    const data = await res.json();
+    setArticles(data);
+  };
+
+  return (
+    <>
+      {/* Header */}
+      <div className="header">
+        <h1>Breaking Point</h1>
+        <span>Latest news. Sharp perspective.</span>
+      </div>
+
+      {/* Navigation */}
+      <div className="navbar">
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory();
+          }}
+        >
+          Home
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('world');
+          }}
+        >
+          World
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('technology');
+          }}
+        >
+          Technology
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('business');
+          }}
+        >
+          Business
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('sports');
+          }}
+        >
+          Sports
+        </a>
+      </div>
+
+      <div className="container">
+        {/* Breaking News */}
+        <div className="breaking">
+          BREAKING: Stay updated with the most important stories around the world
+        </div>
+
+        {/* Top News */}
+        <div className="section-title">Top News</div>
+        <div className="news-list">
+          {newsList.map((item, index) => (
+            <div className="news-card" key={index}>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <a href={item.url} target="_blank" rel="noreferrer">
+                Read more →
+              </a>
+            </div>
+          ))}
+        </div>
+
+        {/* Search */}
+        <div className="section-title">Search News</div>
+        <div className="search-box">
+          <input
+            type="text"
+            placeholder="Search by keyword (Politics, Tech, World...)"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <button onClick={fetchNews}>Search</button>
+        </div>
+
+        {/* Articles */}
+        {articles.map((article, index) => (
+          <div className="article" key={index}>
+            <h3>{article.title}</h3>
+            <p>{article.description}</p>
+            <a href={article.url} target="_blank" rel="noreferrer">
+              Full story →
+            </a>
+          </div>
+        ))}
+      </div>
+
+      {/* Footer */}
+      <div className="footer">
+        © 2026 Breaking Point | Powered by NewsAPI
+      </div>
+    </>
+  );
+}
+
+export default App;

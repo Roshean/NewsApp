@@ -1,0 +1,193 @@
+import { useEffect, useState } from "react";
+import "./App.css";
+
+function App() {
+  const [keyword, setKeyword] = useState("");
+  const [articles, setArticles] = useState([]);
+  const [newsList, setNewsList] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('Top Headlines');
+  const FALLBACK_IMG = "https://via.placeholder.com/600x400?text=No+Image";
+
+  useEffect(() => {
+    fetch("http://localhost:5000/top-headlines")
+      .then((res) => res.json())
+      .then((data) => {
+        setNewsList(data);
+        setSelectedCategory('Top Headlines');
+      });
+  }, []);
+
+  const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+  const fetchNews = async () => {
+    const res = await fetch(
+      `http://localhost:5000/news?q=${keyword}&language=en`
+    );
+    const data = await res.json();
+    setArticles(data);
+  };
+
+  const handleCategory = async (category) => {
+    try {
+      if (!category) setSelectedCategory('Top Headlines');
+      else if (category === 'world') setSelectedCategory('World');
+      else setSelectedCategory(capitalize(category));
+      if (!category) {
+        const res = await fetch("http://localhost:5000/top-headlines");
+        const data = await res.json();
+        setNewsList(data);
+        setArticles([]);
+        return;
+      }
+
+      if (category === 'world') {
+        const res = await fetch(
+          `http://localhost:5000/news?q=world&language=en`
+        );
+        const data = await res.json();
+        setArticles(data);
+        setNewsList([]);
+        return;
+      }
+
+      const res = await fetch(
+        `http://localhost:5000/top-headlines?category=${category}`
+      );
+      const data = await res.json();
+      setNewsList(data);
+      setArticles([]);
+    } catch (err) {
+      console.error('Failed to load category', err);
+    }
+  };
+
+  return (
+    <>
+      {/* Header */}
+      <div className="header">
+        <h1>Breaking Point</h1>
+        <span>Latest news. Sharp perspective.</span>
+      </div>
+
+      {/* Navigation */}
+      <div className="navbar">
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory();
+          }}
+        >
+          Home
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('world');
+          }}
+        >
+          World
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('technology');
+          }}
+        >
+          Technology
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('business');
+          }}
+        >
+          Business
+        </a>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            handleCategory('sports');
+          }}
+        >
+          Sports
+        </a>
+      </div>
+
+      <div className="container">
+        {/* Breaking News */}
+        <div className="breaking">
+          BREAKING: Stay updated with the most important stories around the world
+        </div>
+
+        {/* Top News */}
+        <div className="section-title">Top News</div>
+        <div className="news-list">
+          {newsList.map((item, index) => (
+            <div className="news-card" key={index}>
+              {item.urlToImage && (
+                <img
+                  src={item.urlToImage}
+                  alt={item.title || 'news image'}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_IMG;
+                  }}
+                />
+              )}
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <a href={item.url} target="_blank" rel="noreferrer">
+                Read more →
+              </a>
+            </div>
+          ))}
+        </div>
+
+        {/* Search */}
+        <div className="section-title">Search News</div>
+        <div className="search-box">
+          <input
+            type="text"
+            placeholder="Search by keyword (Politics, Tech, World...)"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <button onClick={fetchNews}>Search</button>
+        </div>
+
+        {/* Articles */}
+        {articles.map((article, index) => (
+          <div className="article" key={index}>
+            {article.urlToImage && (
+              <img
+                src={article.urlToImage}
+                alt={article.title || 'article image'}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = FALLBACK_IMG;
+                }}
+              />
+            )}
+            <h3>{article.title}</h3>
+            <p>{article.description}</p>
+            <a href={article.url} target="_blank" rel="noreferrer">
+              Full story →
+            </a>
+          </div>
+        ))}
+      </div>
+
+      {/* Footer */}
+      <div className="footer">
+        © 2026 Breaking Point | Powered by NewsAPI
+      </div>
+    </>
+  );
+}
+
+export default App;

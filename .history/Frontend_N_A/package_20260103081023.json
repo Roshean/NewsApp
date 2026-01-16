@@ -1,0 +1,10 @@
+{
+  "name": "news-frontend-root",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install": "cd news-frontend && npm install",
+    "start": "cd news-frontend && npm start",
+    "test": "cd news-frontend && npm test -- --watchAll=false"
+  }
+}
